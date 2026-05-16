@@ -1,17 +1,257 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/style.css">
-    <title>Phaser - Template</title>
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Строительство домов: СИП, Каркасные, Каменные</title>
+    <style>
+        /* Базовые стили */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        header {
+            background-color: #1a252f;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
 
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+        }
+
+        /* Навигация и фильтры */
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #2c3e50;
+            padding: 15px;
+        }
+
+        nav button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 16px;
+            transition: 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        /* Сетка проектов */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Карточка проекта */
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #ddd;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+        }
+
+        .card-price {
+            color: #e74c3c;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        /* Подвал */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: #1a252f;
+            color: #aaa;
+            margin-top: 60px;
+        }
+    </style>
+</head>
 <body>
-    <div id="app">
-        <div id="game-container"></div>
+
+    <header>
+        <h1>СтройМастер</h1>
+        <p>Надежные дома для вашей семьи</p>
+    </header>
+
+    <!-- Кнопки фильтрации -->
+    <nav>
+        <button class="filter-btn active" data-filter="all">Все проекты</button>
+        <button class="filter-btn" data-filter="sip">СИП-панели</button>
+        <button class="filter-btn" data-filter="frame">Каркасные</button>
+        <button class="filter-btn" data-filter="stone">Каменные (Газоблок)</button>
+    </nav>
+
+    <div class="container">
+        <div class="projects-grid" id="projects-container">
+            <!-- Карточки будут генерироваться скриптом ниже -->
+        </div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
+
+    <footer>
+        <p>Телефон: +7 (999) 000-00-00 | Telegram: @ваш_юзернейм</p>
+        <p>&copy; 2026 СтройМастер. Все права защищены.</p>
+    </footer>
+
+    <script>
+        // База данных проектов
+        const projects = [
+            { 
+                id: 1, 
+                type: 'sip', 
+                title: 'Проект "Семейный"', 
+                price: 'от 3 200 000 ₽', 
+                desc: 'Быстровозводимый и теплый дом из СИП-панелей. Площадь: 80 кв.м. Идеальная планировка для семьи.', 
+                img: 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=400&q=80' 
+            },
+            { 
+                id: 2, 
+                type: 'frame', 
+                title: 'Проект "Сканди"', 
+                price: 'от 4 500 000 ₽', 
+                desc: 'Современный каркасный дом с просторными окнами и террасой. Площадь: 110 кв.м.', 
+                img: 'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?auto=format&fit=crop&w=400&q=80' 
+            },
+            { 
+                id: 3, 
+                type: 'stone', 
+                title: 'Проект "Крепость"', 
+                price: 'от 7 800 000 ₽', 
+                desc: 'Капитальный дом из газоблока на ленточном монолитном фундаменте. Площадь: 140 кв.м.', 
+                img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80' 
+            },
+            { 
+                id: 4, 
+                type: 'sip', 
+                title: 'Проект "Дачный"', 
+                price: 'от 1 900 000 ₽', 
+                desc: 'Компактный дом из СИП-панелей для загородного участка. Площадь: 50 кв.м.', 
+                img: 'https://images.unsplash.com/photo-1584738766473-61c083514bf4?auto=format&fit=crop&w=400&q=80' 
+            },
+            { 
+                id: 5, 
+                type: 'stone', 
+                title: 'Проект "Модерн"', 
+                price: 'от 8 500 000 ₽', 
+                desc: 'Двухэтажный каменный дом. Строгие линии, плоская кровля, премиальные материалы.', 
+                img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80' 
+            }
+        ];
+
+        const container = document.getElementById('projects-container');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Функция отрисовки карточек
+        function renderProjects(filterType) {
+            container.innerHTML = ''; // Очищаем контейнер
+            
+            // Фильтруем массив в зависимости от выбранной категории
+            const filtered = filterType === 'all' 
+                ? projects 
+                : projects.filter(p => p.type === filterType);
+            
+            // Создаем HTML для каждого проекта
+            filtered.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${project.img}" alt="${project.title}">
+                    <div class="card-content">
+                        <h3 class="card-title">${project.title}</h3>
+                        <div class="card-price">${project.price}</div>
+                        <p class="card-desc">${project.desc}</p>
+                        <a href="#" class="btn" onclick="alert('Здесь можно добавить переход на страницу проекта или открытие формы заявки')">Заказать расчет</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Обработка кликов по кнопкам фильтра
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Убираем активный класс у всех кнопок
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Добавляем активный класс нажатой
+                btn.classList.add('active');
+                // Перерисовываем карточки
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        // Первичная загрузка всех проектов при открытии сайта
+        renderProjects('all');
+    </script>
 </body>
 </html>
